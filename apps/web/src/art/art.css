@@ -1,0 +1,96 @@
+.learning-art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 640/460;
+}
+.learning-art__picture,
+.learning-art__poster,
+.learning-art__live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.learning-art__picture {
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse closest-side at 51% 53%,
+    rgba(133, 91, 201, 0.15),
+    transparent 100%
+  );
+}
+.learning-art__poster {
+  display: block;
+  pointer-events: none;
+}
+.learning-art__live {
+  opacity: 0;
+  touch-action: pan-y;
+}
+.learning-art[data-animated='true'] .learning-art__live {
+  opacity: 1;
+}
+.learning-art[data-animated='true'] .learning-art__poster {
+  opacity: 0;
+}
+.learning-art .learning-art__control {
+  position: absolute;
+  bottom: 6%;
+  right: 5%;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: #171827c9;
+  border: 1px solid #9991b14a;
+  color: #ddd7ef;
+  cursor: pointer;
+  opacity: 0.78;
+}
+.learning-art .learning-art__control:hover,
+.learning-art .learning-art__control:focus-visible {
+  opacity: 1;
+  background: #343049;
+}
+.learning-art .learning-art__control:focus-visible {
+  outline: 2px solid #8be7cc;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-art .learning-art__live,
+  .learning-art .learning-art__control {
+    display: none;
+  }
+  .learning-art[data-animated='true'] .learning-art__poster {
+    opacity: 1;
+  }
+}
+.learning-art__skills {
+  position: absolute;
+  left: 4%;
+  right: 18%;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  color: inherit;
+  font-size: 0.8rem;
+}
+.learning-art__skills select {
+  max-width: 12rem;
+  padding: 0.25rem;
+  border-radius: 0.35rem;
+  color: #eceafa;
+  background: #25243b;
+  border: 1px solid #736c89;
+}
+.learning-art__skills output {
+  font-variant-numeric: tabular-nums;
+}

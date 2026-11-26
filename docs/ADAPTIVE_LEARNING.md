@@ -1,0 +1,13 @@
+# Adaptive learning
+
+Version `evidence-v1` uses question-level evidence. The algorithm stores credited weight, total weight, evidence count, mastery and confidence per student and skill. Mastery is `(credited + 1) / (weight + 2)` and confidence is `weight / (weight + 4)`. The API reports mastery on a 0–100 scale. Beginner, intermediate and advanced question weights are 1, 1.5 and 2. A viewed hint multiplies correct diagnostic credit by 0.65. A repeated quiz attempt divides evidence weight by the square root of its attempt number. Every evidence key is unique per student.
+
+An administrator creates skills with existing prerequisites and a bank of separate diagnostic questions. Approved instructors map editable courses, lessons and questions to skills. Onboarding records goals, preferred formats, timezone, daily minutes, weekly target days and participation choices. The diagnostic selects questions closest to each skill's current difficulty. Below 45% it selects beginner questions, below 75% intermediate, and otherwise advanced. Authors must provide items in each band for a full range of difficulty.
+
+Cold-start ranking uses a beginner prior. Course rank combines prerequisite readiness (42%), difficulty fit (30%), goal relevance (16%), availability of a preferred format (8%) and rating (4%). An enrolled course leaves the purchase recommendation list. A learner can pin or dismiss a recommendation. Lesson sequencing first requires enrollment and completed prerequisites, then considers skill gaps, unfinished work and format preference. Time spent affects sequencing and goal feedback. Only graded evidence changes mastery.
+
+The per-skill review interval resets to one day after an incorrect answer. A correct unhinted result scales the previous interval by 2.4, and a hinted result by 1.3, capped at 120 days. Start a due review at `POST /api/v1/learning/revisions/:id/start`, then submit the returned attempt through the diagnostic submission route. Repeated evidence from the same due review is deduplicated.
+
+Daily plans allocate five minutes to each due revision and ten minutes per lesson slot. Weekly insights combine learning history with goal completion and current gaps. The mastery target, lesson XP, level size and badge threshold are environment parameters. Local dates for streaks use the student's IANA timezone. Leaderboards require explicit opt-in.
+
+The simulation in `tests/advanced.test.ts` compares histories with 1 and 8 credited units out of 8. They yield 20% and 90% mastery and opposite beginner/advanced rankings. The HTTP workflow also verifies a changed path after diagnostic submission.

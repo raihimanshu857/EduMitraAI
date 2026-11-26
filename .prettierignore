@@ -1,0 +1,10 @@
+node_modules
+**/dist
+.dev-mail
+test-results
+playwright-report
+pnpm-lock.yaml
+docs/openapi.json
+docs/API_CONTRACTS.md
+docs/INTEGRATION_MATRIX.md
+docs/DATABASE.md

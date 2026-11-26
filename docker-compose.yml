@@ -1,0 +1,65 @@
+name: edumitra
+x-app: &app
+  build: { context: ., dockerfile: infrastructure/Dockerfile, target: development }
+  env_file: ${EDUMITRA_ENV_FILE:-.env}
+  environment:
+    MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0&directConnection=true
+    REDIS_URL: redis://redis:6379
+services:
+  mongo:
+    image: mongo:8.0
+    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
+    volumes: ['mongo-data:/data/db']
+    ports: ['127.0.0.1:27017:27017']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand({ping:1}).ok || quit(1)']
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  replica:
+    image: mongo:8.0
+    depends_on:
+      mongo: { condition: service_healthy }
+    command:
+      [
+        'mongosh',
+        'mongodb://mongo:27017/?directConnection=true',
+        '--quiet',
+        '--eval',
+        "try { rs.status() } catch(e) { if(e.code !== 94) throw e; rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }; while(!db.hello().isWritablePrimary) sleep(500)",
+      ]
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: ['redis-data:/data']
+    ports: ['127.0.0.1:6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *app
+    command: ['node', 'dist/scripts/database.js', 'migrate']
+    depends_on:
+      replica: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  api:
+    <<: *app
+    command: ['node', 'dist/apps/api/src/server.js']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports: ['127.0.0.1:4000:4000']
+  worker:
+    <<: *app
+    command: ['node', 'dist/apps/worker/src/main.js']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: ['./.dev-mail:/app/.dev-mail']
+  web:
+    build: { context: ., dockerfile: infrastructure/Dockerfile, target: web }
+    ports: ['127.0.0.1:5173:8080']
+    depends_on: [api]
+volumes:
+  mongo-data: {}
+  redis-data: {}
