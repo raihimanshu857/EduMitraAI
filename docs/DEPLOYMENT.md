@@ -10,3 +10,7 @@ Use separate staging and production databases, Redis instances, provider account
 
 Production promotion is an operator action. Local Compose is a development stack. Container and hosted staging execution require a Docker engine and provider environment.
 
+## Vercel frontend
+
+Import the GitHub repository with the project root set to `.`. The root `vercel.json` builds the web workspace and serves React Router deep links. Set `VITE_API_ORIGIN` to the public HTTPS origin of the Express API before building. Configure `FRONTEND_URL` on the API to match the deployed frontend origin. For cookie-based sessions, use frontend and API subdomains of the same site. Run the API and BullMQ worker on container hosting with MongoDB and Redis. Check API readiness and test sign-in, refresh and Socket.IO from the deployed frontend.
+
